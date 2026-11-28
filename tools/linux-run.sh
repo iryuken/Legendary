@@ -97,7 +97,7 @@ else
     if ensure_d3dcompiler_47 "$EXE"; then
         # Wine prefers a native dll under the override; the run's umu-run
         # environment carries it.
-        export WINEDLLOVERRIDES="d3dcompiler_47=n,b${WINEDLLOVERRIDES:+:$WINEDLLOVERRIDES}"
+        export WINEDLLOVERRIDES="d3dcompiler_47=n,b${WINEDLLOVERRIDES:+;$WINEDLLOVERRIDES}"
     else
         echo "linux-run: without the helpers the world's indirect records drop (a black world)" >&2
     fi
