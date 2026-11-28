@@ -218,3 +218,15 @@ Layer builds: `cargo xwin`, `x86_64-pc-windows-msvc`, `diag` profile unless said
   overlap and copied volume, not less work. Ports from it in flight:
   `SOFT_VIEWS` (texture-refresh asking 19.6 ms vs its 2.8), `GPU_BACK_MAX_KB`,
   `HEAP_SYNC_AT_SUBMIT`, `TEXBACK_ASYNC`.
+- 29 Nov: `VICTORY_PORT_CONSTANTS=1` (renderer port 1) merged into the play
+  defaults (`8b87e88`): 185 MB of the title's graphics memory placed in
+  place, so its constants have no host copy. A/B/A on the fixed save, 420 s
+  arms: controls 138.3 / 137.0 ms (1.3 ms apart), ported 131.3 (-6.3), p95
+  167.5 vs 175.7 / 179.2, PASS with correct pictures; copies 86.7 -> 64.9 MB.
+- Head-to-head against Scarlet-FPS, same save and keys, interleaved: our
+  controls 138.2 / 138.2 ms at 6,504 draws, PASS; Scarlet 82.8 ms at 4,142
+  draws but **every world capture black (0.4 luminance, 345 black-frame
+  warnings)**, DARK_SCREEN FAIL. With diagnostics off it renders correctly but
+  at 4.1k draws and no captures, so its 75-83 ms were never a matched
+  reference. Nothing further to mine from that base; the only clean exports
+  remain WC_NO_BACK and the renderer-port idea.
