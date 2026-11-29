@@ -181,3 +181,22 @@ a clippy gate vs 133.8 quiet). Therefore:
 4. PASS with captures, 0 faults; a black picture voids the numbers.
 5. A single-shot A/B across hours is not evidence — that produced every
    false "win" and "loss" earlier in the day.
+
+## Round 3: the Series S profile (-23.3 ms)
+
+Under "50 ms at any cost", the console profile itself was measured. Interleaved
+A/B/A on the fixed save, 420 s arms, same defaults:
+
+| arm | median | p95 |
+|---|---|---|
+| Series X control A | 126.3 | 157.9 |
+| **Series S** | **104.7** | **144.7** |
+| Series X control B | 129.7 | 164.2 |
+
+Controls agree to 3.4 ms; the profile is worth **-23.3 ms** and costs Series X's
+picture quality (the title runs its Series S assets and resolution). `run.sh`
+now defaults `VICTORY_CONSOLE=series-s`; set `VICTORY_CONSOLE=series-x` to
+restore the higher-quality profile. All arms PASS with correct captures.
+
+With it, the play profile is **104.7 ms (9.5 fps)**. The 50 ms target still
+needs ~55 ms, which no switch provides: it is the structural copy/refresh model.

@@ -82,7 +82,7 @@ export PROTONPATH=$HOME/.local/share/Steam/steamapps/common/GE-Proton11-14-vt
 `tools/build.sh fast`, builds and installs the patched GE-Proton package when
 `makepkg` and passwordless sudo are available, builds the huge-page helper and
 gives it `cap_sys_nice`, sets the play defaults (warn log, 0.667 render
-scale, joined card rehash, card steps, joined copies, and the memory-path set
+scale, the Series S console profile, joined card rehash, card steps, joined copies, and the memory-path set
 measured on a fixed save: `VICTORY_RELAY_COPY=1`, `VICTORY_COPY_COMPARE=1`,
 `VICTORY_COPY_BESIDE=1`, `VICTORY_STORE_BESIDE=1`,
 `VICTORY_LATE_WAIT_LISTS=1024`, `VICTORY_TEXTURE_NO_WAIT=1`, card buffers
