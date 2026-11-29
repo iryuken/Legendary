@@ -117,3 +117,66 @@ SWEEP_EXTRA=$'set VICTORY_RENDER_SCALE=0.667\nset VICTORY_RELAY_COPY=1\n...' \
 breakdown above comes from parsing the same `app.log` (`preparing per frame`,
 `asking about title memory`, `host copies in the card's memory`, `landing per
 frame`).
+
+---
+
+# Round 2 (29 Nov): 135.7 -> 108.8 ms
+
+Three switches earned a place in the play defaults, each by an interleaved
+A/B with agreeing controls and a correct picture:
+
+| switch | result | evidence |
+|---|---|---|
+| `VICTORY_WC_NO_BACK=1` | **-4.6 ms** | controls 171.4 / 170.6 (0.8 ms), ported 166.0; copy-back left on the card |
+| `VICTORY_PORT_CONSTANTS=1` | **-6.3 ms** | controls 138.3 / 137.0 (1.3 ms), ported 131.3, p95 167.5; 185 MB in place, copies 86.7 -> 64.9 MB |
+| `VICTORY_ASK_QUIET=30` | **-15.7 ms** | controls 129.9 / 129.6 (0.3 ms), ports 109.9 / 116.2, alone 112.8 / 117.2; ~4,360 ranges/frame answered from the journal |
+
+Confirmation of the merged defaults, 420 s, fixed save: **108.8 ms median**
+(75 windows), p95 162.8, 8.6 fps, PASS, 0 faults. From the 157.7 ms start
+that is -48.9 ms (-31%).
+
+The wall moved: at 7,321 draws the last window is 116.4 ms with preparing
+**71.4** (copies 41.1 ms / 59.9 MB, textures 9.7), copy-back **31.5 / 11.9 MB**,
+GPU 6.5, and the asking line down to **18.5 ms**. The top stall is now
+**"the relay per frame"**; the copy volume and the relay are the next levers.
+
+## Round 2 dead ends (all measured, none merged)
+
+| avenue | result | why |
+|---|---|---|
+| `SOFT_VIEWS=copies` | 137.7 vs 135.4 controls (+2.3) | mechanism verified (kernel ask 21.5 -> 5.9 ms, 46k views soft) but the ~400 refused askings are guard-held memory, untouched |
+| `TEXBACK_ASYNC=1` | 136.5 vs 135.3 (+1.2) | offload works (2 ms/frame moved); the mapping-lock waits it targets do not exist here |
+| `GPU_BACK_MAX_KB=1024` | dropped | mechanism verified (copy-back 11 -> 1.3 MB) but medians drift-dominated (controls 13 ms apart, ports 58 ms apart) and `preparing` rose 34 ms |
+| `HEAP_SYNC_AT_SUBMIT` | already present | it is renderer port #7, `VICTORY_PORT_JOURNAL`; the agent's diff was only an alias |
+| `TABLE_MEMO`+`NAMED_ONLY`+`QUEUE_MARKS` | 114.0 vs 129.75 (-0.5 mean) | port faithful (84.9% memo hits, 21k lock takes spared), but table work is no longer on the critical path |
+| `VICTORY_TILED` | not tested | pairs with `GPU_BACK_MAX_KB`; deferred |
+
+## The Scarlet-FPS reference was not a reference
+
+Scarlet-FPS (Yaekai 3070 base + VIctory-NVIDIA lighting) reported 75-83 ms
+here, but never at our workload:
+
+- matched save and keys, interleaved: ours **138.2 / 138.2 ms** at 6,504 draws,
+  PASS; Scarlet **82.8 ms at 4,142 draws**, every world capture **black**
+  (0.4 luminance, 345 black-frame warnings), DARK_SCREEN FAIL;
+- with diagnostics off it has no captures, so its 75 ms windows (2.5-3.4k
+  draws) cannot be checked for picture or matched for scene;
+- its only ~6.7k-draw window (89.3 ms) was during shader compilation.
+
+Verdict: no proven speed difference to mine; its two clean exports were
+`WC_NO_BACK` and the renderer-port idea, both now in our tree.
+
+## Measurement method (the hard lesson)
+
+The machine drifts by up to 60 ms between arms (`gb-port1` 184.8 vs
+`gb-port2` 127.15 on identical configuration and draws; `sv-b1` 205.9 during
+a clippy gate vs 133.8 quiet). Therefore:
+
+1. One fixed save (`GTA6SAVES/Manual Save`), reset before every arm.
+2. **Interleaved** arms (control -> port -> control -> port), 300-420 s each,
+   in one uninterrupted quiet stretch; no builds or other games.
+3. Controls must agree within ~10 ms, and the port mean must beat them by
+   >10 ms; otherwise "no verdict".
+4. PASS with captures, 0 faults; a black picture voids the numbers.
+5. A single-shot A/B across hours is not evidence — that produced every
+   false "win" and "loss" earlier in the day.
