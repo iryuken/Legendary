@@ -255,3 +255,13 @@ Layer builds: `cargo xwin`, `x86_64-pc-windows-msvc`, `diag` profile unless said
   placeholder mappings is refused, then run by run as before). Both stay in
   behind their switches, off; the play defaults are not touched —
   `VICTORY_ASK_QUIET=30` is the one worth enabling.
+- 29 Nov: `VICTORY_ASK_QUIET=30` merged (`713a8f7`): 1 MiB blocks asked whole
+  in a frame answer later ranges from the journal instead of a kernel asking
+  per submission. Four-arm interleaved stretch on the fixed save, 420 s arms:
+  controls 129.9 / 129.6 ms (0.3 ms apart), ported 109.9 / 116.2, ASK_QUIET
+  alone 112.8 / 117.2 -> mean 114.0 vs 129.75 (-15.7); ~4,360 ranges/frame
+  answered from the journal, PASS with correct pictures.
+- 29 Nov, confirmation of the merged defaults (WC_NO_BACK, PORT_CONSTANTS,
+  ASK_QUIET on the nine play defaults): **108.8 ms median**, 75 windows,
+  p95 162.8, PASS, 8.6 fps in the last window. From the 157.7 ms start that
+  is -48.9 ms (-31%). The top stall is now "the relay per frame".
