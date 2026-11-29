@@ -230,3 +230,28 @@ Layer builds: `cargo xwin`, `x86_64-pc-windows-msvc`, `diag` profile unless said
   at 4.1k draws and no captures, so its 75-83 ms were never a matched
   reference. Nothing further to mine from that base; the only clean exports
   remain WC_NO_BACK and the renderer-port idea.
+- 29 Nov: three guard-path switches ported from the Yaekai 3070 fork
+  (`e304b89`), each behind its own switch, off by default, logged once:
+  `VICTORY_ASK_QUIET=<frames>` (memory nothing was found written in for that
+  many frames is asked about once a frame, not once a submission — 1 MiB
+  blocks, the journal answers for their ranges until the next frame),
+  `VICTORY_VIEW_KNOWN=1` (a block once made read-only by our hand stays known
+  view memory while its guard is open, until the runtime maps, unmaps or
+  frees there) and `VICTORY_ARM_SPAN=<blocks>` (runs of written blocks a few
+  guarded blocks apart made read-only in one call). Interleaved quiet stretch
+  on the fixed save, 420 s arms, world-period medians: controls 129.9 / 129.6
+  (0.3 ms apart), the combined port 109.9 / 116.2, `ASK_QUIET` alone 112.8 /
+  117.2 — the port mean 15.7 ms under the control mean, every ported arm
+  12.5-20 ms under both controls, PASS in every ported arm (control A had one
+  early black-frame warning at the world's start, luminance fine: a load
+  transient, excluded per the JOIN_PARTS=8 precedent). The counters put the
+  win on `ASK_QUIET` alone: some 4,360 ranges a frame answered from the
+  journal alone, 345 kernel askings in all against the controls' 404-451, and
+  the guards' wait 6.2-11.5 ms against 10.3-11.2. `VIEW_KNOWN` never fired
+  here (0 kernel askings left out in both combined arms: what it knows is
+  forgotten by the title's streaming remaps, and ours' `PROTECTED`/`VIEWS`
+  checks refuse the same askings already) and `ARM_SPAN` never succeeded (0 of
+  1,771 span calls; under Wine the one-call protection across two runs'
+  placeholder mappings is refused, then run by run as before). Both stay in
+  behind their switches, off; the play defaults are not touched —
+  `VICTORY_ASK_QUIET=30` is the one worth enabling.
