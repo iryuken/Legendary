@@ -1,11 +1,12 @@
 # The 20 fps pass: profile, arms, and the ceiling
 
-Status, 28 Nov: **20 fps was not reached.** On a fixed save, Series X, 1080p,
-render scale 0.667, the median frame went from **157.7 ms to 135.7 ms**
-(6.3 → 7.4 fps) with a set of memory-path switches. The GPU is idle behind
-the CPU (3 ms of wait); what is left is the per-frame sync work on the
-submitting thread, and switches moved it by milliseconds, not by the 86 ms
-the target still needs.
+Status, 29 Nov: **20 fps was not reached; best is 108.8 ms (9.2 fps).**
+On a fixed save, Series X, 1080p, render scale 0.667, the median frame went
+from **157.7 ms to 108.8 ms** in two rounds: nine memory-path switches took
+it to 135.7, then `WC_NO_BACK`, `PORT_CONSTANTS` and `ASK_QUIET` took it to
+108.8 (Round 2 below). The GPU is idle behind the CPU; what is left is the
+per-frame sync work on the submitting thread, and the target still needs
+another 59 ms.
 
 ## How it was measured
 

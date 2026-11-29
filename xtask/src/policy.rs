@@ -48,6 +48,10 @@ const EXCEPTIONS: &[(&str, &str)] = &[
         "the Linux sweep's before/after comparison: plain text tooling, no build step; `py` is not a general extension (tools/linux-sweep/README.md)",
     ),
     (
+        "tools/docs-switches.py",
+        "the switch reference generator: plain text tooling, no build step; `py` is not a general extension (docs/switches.md)",
+    ),
+    (
         "tools/linux-sweep/perf.py",
         "the Linux sweep's frame-time report: plain text tooling, no build step; `py` is not a general extension (tools/linux-sweep/README.md)",
     ),

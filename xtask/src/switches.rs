@@ -43,6 +43,10 @@ const DOCUMENTED_ONLY: &[(&str, &str)] = &[
         "docs/ghost-fix.md: a commit of the sibling tree, kept separate",
     ),
     (
+        "VICTORY_TILED",
+        "docs/20fps.md §Round 2: a Scarlet switch deferred here, not ported",
+    ),
+    (
         "VICTORY_WC_NO_BACK",
         "docs/rx6700xt-linux-porting.md: an external candidate, not implemented here",
     ),

@@ -86,10 +86,13 @@ scale, joined card rehash, card steps, joined copies, and the memory-path set
 measured on a fixed save: `VICTORY_RELAY_COPY=1`, `VICTORY_COPY_COMPARE=1`,
 `VICTORY_COPY_BESIDE=1`, `VICTORY_STORE_BESIDE=1`,
 `VICTORY_LATE_WAIT_LISTS=1024`, `VICTORY_TEXTURE_NO_WAIT=1`, card buffers
-from a 64 KiB floor to a 1536 MB total cap), then calls
+from a 64 KiB floor to a 1536 MB total cap, `VICTORY_WC_NO_BACK=1`,
+`VICTORY_PORT_CONSTANTS=1` and `VICTORY_ASK_QUIET=30`), then calls
 `tools/linux-run.sh`. `VICTORY_INPLACE` stays off. `RUN_BUILD_GAME=0` and
 `RUN_BUILD_WINE=0` turn off the automatic steps. Measured on `GTA6SAVES`'
-Manual Save: 157.7 ms a frame before, 135.7 ms with the set (660 s, PASS).
+Manual Save: 157.7 ms a frame before, **108.8 ms with the set** (420 s, PASS;
+135.7 ms after the first nine switches, then three more). Every switch the
+code reads is listed in `docs/switches.md`.
 
 The beside switches (`VICTORY_COPY_BESIDE`, `VICTORY_STORE_BESIDE`) write
 the title's copies and stores through our own view of the pages instead of

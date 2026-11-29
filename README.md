@@ -16,6 +16,25 @@ into a versioned store that is kept between builds. Ray tracing stays optional
 and off by default. The picture comes after the frame rate: texture pop-in and
 lighting that is too bright or too dark when walking indoors are next in line.
 
+## This fork on Linux (2026-11-29)
+
+Runs under Wine/Proton on Linux, with GE-Proton11-14-vt (the wineserver
+view-tree patch included). Measured on a Ryzen 5 5600G and a Radeon RX 6700 XT
+12 GB, Series X profile, 1080p output, render scale 0.667, fixed save:
+
+| | |
+|---|---|
+| Now | **108.8 ms a frame (9.2 fps)**, p95 162.8, PASS |
+| Start of the pass | 157.7 ms |
+| Nine play defaults | 135.7 ms |
+| The three switches that earned the defaults | `WC_NO_BACK` 4.6 ms, `PORT_CONSTANTS` 6.3 ms, `ASK_QUIET=30` 15.7 ms |
+
+`./run.sh <game>` builds the diag exe and launches it; [LINUX.md](LINUX.md) has
+the wrapper, the Proton package and the run options. The arm-by-arm record,
+the dead ends and the measurement method are in [docs/20fps.md](docs/20fps.md);
+**every switch the code reads** is listed in [docs/switches.md](docs/switches.md),
+generated from the sources by `tools/docs-switches.py`.
+
 **This repository contains no game files, code or assets.** You need your own
 copy of the game. It is not affiliated with or endorsed by the game's developer
 or publisher.
