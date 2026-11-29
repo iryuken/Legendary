@@ -204,3 +204,64 @@ Layer builds: `cargo xwin`, `x86_64-pc-windows-msvc`, `diag` profile unless said
   20 fps not reached: what is left is the sync work itself (refresh flush
   46 ms over 6,305 pages, write-watch 44 ms with 428 refused askings,
   copies 42 ms over ~93 MB), all on the submitting thread.
+- 29 Nov: `VICTORY_WC_NO_BACK` ported from scarlet-fps and merged (`24664d0`):
+  shader-written write-combined copies stay on the card instead of being
+  fetched back. A/B/A on the fixed save: controls 171.4 / 170.6 ms (0.8 ms
+  apart), ported 166.0, p95 170.0 vs 172.9 / 203.8, PASS; the arm left
+  1,982 MB declared WC on the card and the confirmation run shows 7,942.9 MB
+  over its windows. Smaller than Scarlet's win because our card-fetch path
+  was already ~0 ms; the rest of our copy-back is PC-side copies.
+- Reference comparison, same save and console: Scarlet-FPS (Y kekai 3070 base +
+  VIctory-NVIDIA lighting) runs 13.3 fps / 75.0 ms on this card against our
+  135.7 ms; its copies are 18.5 MB vs our 92 MB and copy-back 0.1 MB vs 15 MB.
+  Profiling both shows the same CPU use (6.9 vs 6.4 cores): the difference is
+  overlap and copied volume, not less work. Ports from it in flight:
+  `SOFT_VIEWS` (texture-refresh asking 19.6 ms vs its 2.8), `GPU_BACK_MAX_KB`,
+  `HEAP_SYNC_AT_SUBMIT`, `TEXBACK_ASYNC`.
+- 29 Nov: `VICTORY_PORT_CONSTANTS=1` (renderer port 1) merged into the play
+  defaults (`8b87e88`): 185 MB of the title's graphics memory placed in
+  place, so its constants have no host copy. A/B/A on the fixed save, 420 s
+  arms: controls 138.3 / 137.0 ms (1.3 ms apart), ported 131.3 (-6.3), p95
+  167.5 vs 175.7 / 179.2, PASS with correct pictures; copies 86.7 -> 64.9 MB.
+- Head-to-head against Scarlet-FPS, same save and keys, interleaved: our
+  controls 138.2 / 138.2 ms at 6,504 draws, PASS; Scarlet 82.8 ms at 4,142
+  draws but **every world capture black (0.4 luminance, 345 black-frame
+  warnings)**, DARK_SCREEN FAIL. With diagnostics off it renders correctly but
+  at 4.1k draws and no captures, so its 75-83 ms were never a matched
+  reference. Nothing further to mine from that base; the only clean exports
+  remain WC_NO_BACK and the renderer-port idea.
+- 29 Nov: three guard-path switches ported from the Yaekai 3070 fork
+  (`e304b89`), each behind its own switch, off by default, logged once:
+  `VICTORY_ASK_QUIET=<frames>` (memory nothing was found written in for that
+  many frames is asked about once a frame, not once a submission — 1 MiB
+  blocks, the journal answers for their ranges until the next frame),
+  `VICTORY_VIEW_KNOWN=1` (a block once made read-only by our hand stays known
+  view memory while its guard is open, until the runtime maps, unmaps or
+  frees there) and `VICTORY_ARM_SPAN=<blocks>` (runs of written blocks a few
+  guarded blocks apart made read-only in one call). Interleaved quiet stretch
+  on the fixed save, 420 s arms, world-period medians: controls 129.9 / 129.6
+  (0.3 ms apart), the combined port 109.9 / 116.2, `ASK_QUIET` alone 112.8 /
+  117.2 — the port mean 15.7 ms under the control mean, every ported arm
+  12.5-20 ms under both controls, PASS in every ported arm (control A had one
+  early black-frame warning at the world's start, luminance fine: a load
+  transient, excluded per the JOIN_PARTS=8 precedent). The counters put the
+  win on `ASK_QUIET` alone: some 4,360 ranges a frame answered from the
+  journal alone, 345 kernel askings in all against the controls' 404-451, and
+  the guards' wait 6.2-11.5 ms against 10.3-11.2. `VIEW_KNOWN` never fired
+  here (0 kernel askings left out in both combined arms: what it knows is
+  forgotten by the title's streaming remaps, and ours' `PROTECTED`/`VIEWS`
+  checks refuse the same askings already) and `ARM_SPAN` never succeeded (0 of
+  1,771 span calls; under Wine the one-call protection across two runs'
+  placeholder mappings is refused, then run by run as before). Both stay in
+  behind their switches, off; the play defaults are not touched —
+  `VICTORY_ASK_QUIET=30` is the one worth enabling.
+- 29 Nov: `VICTORY_ASK_QUIET=30` merged (`713a8f7`): 1 MiB blocks asked whole
+  in a frame answer later ranges from the journal instead of a kernel asking
+  per submission. Four-arm interleaved stretch on the fixed save, 420 s arms:
+  controls 129.9 / 129.6 ms (0.3 ms apart), ported 109.9 / 116.2, ASK_QUIET
+  alone 112.8 / 117.2 -> mean 114.0 vs 129.75 (-15.7); ~4,360 ranges/frame
+  answered from the journal, PASS with correct pictures.
+- 29 Nov, confirmation of the merged defaults (WC_NO_BACK, PORT_CONSTANTS,
+  ASK_QUIET on the nine play defaults): **108.8 ms median**, 75 windows,
+  p95 162.8, PASS, 8.6 fps in the last window. From the 157.7 ms start that
+  is -48.9 ms (-31%). The top stall is now "the relay per frame".
